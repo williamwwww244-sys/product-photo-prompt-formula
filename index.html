@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>产品图提示词公式 · Product Photo Prompt Formula</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#171c24; --panel2:#1e2530; --line:#2a3342;
+    --text:#e8edf4; --muted:#93a1b5; --accent:#ffb454; --accent2:#5ec8d8;
+    --ok:#7dd87d; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
+  header{padding:28px 24px 8px;max-width:1200px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 6px}
+  h1 .en{color:var(--accent);font-size:17px;font-weight:600;margin-left:8px}
+  .sub{color:var(--muted);font-size:14px;line-height:1.6;max-width:760px}
+  main{max-width:1200px;margin:0 auto;padding:16px 24px 40px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:900px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .card h2{font-size:16px;margin:0 0 4px}
+  .card .hint{color:var(--muted);font-size:12.5px;margin:0 0 14px;line-height:1.55}
+  .slot{margin-bottom:13px}
+  .slot label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:5px}
+  .slot label .cn{color:var(--muted);font-weight:400;font-size:12px}
+  select,input[type=text]{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px 10px;font-size:14px}
+  select:focus,input:focus{outline:2px solid var(--accent2);outline-offset:1px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .preset{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}
+  .preset:hover{border-color:var(--accent)}
+  .preset.active{background:var(--accent);color:#1a1206;border-color:var(--accent);font-weight:700}
+  .scene{height:230px;border-radius:12px;border:1px solid var(--line);position:relative;overflow:hidden;margin-bottom:14px;transition:background .3s}
+  .scene .floor{position:absolute;left:0;right:0;bottom:0;height:64px}
+  .scene .product{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);width:110px;height:110px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:rgba(0,0,0,.55);text-align:center;padding:8px;box-shadow:0 18px 28px rgba(0,0,0,.35);transition:background .3s}
+  .scene .light{position:absolute;top:14px;font-size:12px;color:rgba(0,0,0,.6);background:rgba(255,255,255,.75);border-radius:999px;padding:3px 10px;font-weight:600}
+  .scene .tag{position:absolute;bottom:10px;left:12px;font-size:11.5px;color:rgba(0,0,0,.55);background:rgba(255,255,255,.7);border-radius:6px;padding:2px 8px}
+  .out{background:#0a0d12;border:1px solid var(--line);border-radius:10px;padding:13px;font-size:14px;line-height:1.65;white-space:pre-wrap;word-break:break-word;min-height:120px}
+  .out .k{color:var(--accent)}
+  .btnrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  button.act{background:var(--accent);border:none;color:#1a1206;font-weight:700;border-radius:9px;padding:9px 16px;font-size:14px;cursor:pointer}
+  button.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px 14px;font-size:14px;cursor:pointer}
+  .copied{color:var(--ok);font-size:13px;align-self:center}
+  .explain{font-size:13px;line-height:1.75;color:var(--muted)}
+  .explain b{color:var(--text)}
+  .formula-box{background:#0a0d12;border:1px dashed var(--accent2);border-radius:10px;padding:13px;font-size:13.5px;line-height:1.7;white-space:pre-wrap}
+  .meta{font-size:12px;color:var(--muted);margin-top:8px}
+  .variants{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .variant{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px;font-size:12.5px;cursor:pointer;text-align:left;color:var(--text)}
+  .variant b{display:block;font-size:13px;margin-bottom:3px}
+  .variant:hover{border-color:var(--accent2)}
+  footer{max-width:1200px;margin:0 auto;padding:0 24px 30px;color:var(--muted);font-size:12.5px;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <h1>产品图提示词公式<span class="en">The Product Photo Prompt Formula</span></h1>
+  <p class="sub">把任何小产品变成影棚级电商主图的万能公式：每个摄影决策都锁成一个槽位（产品、背景、光线、角度、镜头、风格、道具），换产品只改一两个词。选好参数，一键拼出可直接粘贴到 AI 生图工具的英文提示词。</p>
+</header>
+<main>
+  <section class="card">
+    <h2>① 选预设产品（示例库）</h2>
+    <p class="hint">点一个预设，右侧立刻生成完整提示词；也可以在下方逐槽微调。</p>
+    <div class="presets" id="presets"></div>
+    <h2>② 逐槽微调</h2>
+    <p class="hint">槽位顺序 = 公式顺序。产品槽只填「名称 + 材质 + 颜色」，其余槽位决定影棚感。</p>
+    <div class="slot"><label>PRODUCT 产品<span class="cn">名称 + 材质 + 颜色</span></label>
+      <input type="text" id="product" value="matte sage-green ceramic mug"></div>
+    <div class="row2">
+      <div class="slot"><label>BACKGROUND 背景<span class="cn">无缝底 + 承托面</span></label>
+        <select id="background">
+          <option value="seamless warm-white backdrop on light oak|#f3ede2|#d9c3a3">暖白无缝底 + 浅橡木</option>
+          <option value="seamless pure-white backdrop on glossy white acrylic|#ffffff|#e8e8e8">纯白无缝底 + 白亚克力（平台主图）</option>
+          <option value="seamless soft-grey backdrop on matte concrete|#cfd3d8|#a7adb6">浅灰无缝底 + 水泥面</option>
+          <option value="seamless pastel-pink backdrop on white marble|#f7e3e3|#efe6da">粉彩底 + 白大理石</option>
+          <option value="seamless deep-charcoal backdrop on dark slate|#3a3f47|#262a31">深炭底 + 深石板（高端感）</option>
+          <option value="seamless sky-blue backdrop on frosted glass|#d7ecf7|#c3dcea">天蓝底 + 磨砂玻璃</option>
+        </select></div>
+      <div class="slot"><label>LIGHTING 光线<span class="cn">主光 + 补光 + 轮廓光</span></label>
+        <select id="lighting">
+          <option value="key softbox at 45 degrees left with soft fill and a gentle rim light|left">45° 左侧柔光箱 + 补光 + 轮廓光</option>
+          <option value="large overhead softbox with even fill and a subtle rim light|top">顶部大柔光箱（均匀无影）</option>
+          <option value="window daylight from the left with a white bounce fill|left">左侧窗光 + 白板补光（生活感）</option>
+          <option value="two strip softboxes either side with a top rim light|both">双侧条形柔光（玻璃/金属反光）</option>
+          <option value="single hard spotlight from upper right with deep soft shadow|right">右上单点硬光（戏剧感）</option>
+        </select></div>
+    </div>
+    <div class="row2">
+      <div class="slot"><label>ANGLE 角度<span class="cn">机位与视角</span></label>
+        <select id="angle">
+          <option value="3/4 hero view at eye level">3/4 英雄视角 · 平视</option>
+          <option value="straight-on front view at eye level">正前方 · 平视（平台规范图）</option>
+          <option value="45-degree top-down flat lay">45° 俯拍平铺</option>
+          <option value="low angle looking slightly up">低机位微仰（显高大）</option>
+          <option value="close-up detail view at 30 degrees">30° 近景特写（质感图）</option>
+        </select></div>
+      <div class="slot"><label>LENS 镜头<span class="cn">焦段 + 光圈</span></label>
+        <select id="lens">
+          <option value="85mm lens at f/8, sharp front to back">85mm · f/8 全清晰</option>
+          <option value="100mm macro lens at f/5.6, crisp texture detail">100mm 微距 · f/5.6 质感</option>
+          <option value="50mm lens at f/4, gentle background separation">50mm · f/4 轻微虚化</option>
+          <option value="35mm lens at f/8, minimal distortion">35mm · f/8 小畸变</option>
+        </select></div>
+    </div>
+    <div class="row2">
+      <div class="slot"><label>STYLE 风格<span class="cn">色调与阴影</span></label>
+        <select id="style">
+          <option value="clean e-commerce style, true color, soft natural shadow">干净电商风 · 真实色 · 柔影</option>
+          <option value="minimalist Scandinavian style, muted tones, airy shadow">北欧极简 · 低饱和</option>
+          <option value="premium editorial style, rich contrast, sculpted shadow">高端编辑风 · 强对比</option>
+          <option value="bright fresh style, vivid color, crisp shadow">明亮清新 · 高饱和</option>
+        </select></div>
+      <div class="slot"><label>PROPS 道具<span class="cn">没有就选无</span></label>
+        <select id="props">
+          <option value="no props">无道具</option>
+          <option value="one matching prop beside it">一件同风格道具</option>
+          <option value="a few scattered raw ingredients around the base">底部散落原料</option>
+          <option value="soft fabric drape under the product">底部软织物衬托</option>
+        </select></div>
+    </div>
+    <div class="slot"><label>产品色块（预览用）<span class="cn">只影响右侧场景预览</span></label>
+      <input type="text" id="swatch" value="#a8bfa5"></div>
+  </section>
+
+  <section class="card">
+    <h2>③ 场景预览</h2>
+    <p class="hint">示意预览：背景、承托面、光位、产品色随选择变化。</p>
+    <div class="scene" id="scene">
+      <div class="floor" id="floor"></div>
+      <div class="light" id="lightTag">☀ 主光：左 45°</div>
+      <div class="product" id="productBox">ceramic mug</div>
+      <div class="tag" id="sceneTag">85mm · f/8 · 3/4 hero view</div>
+    </div>
+    <h2>④ 生成提示词（英文，可直接粘贴）</h2>
+    <div class="out" id="promptOut"></div>
+    <div class="btnrow">
+      <button class="act" id="copyBtn">复制提示词</button>
+      <button class="ghost" id="randomBtn">随机换一套</button>
+      <span class="copied" id="copiedMsg"></span>
+    </div>
+    <p class="meta" id="metaLine"></p>
+    <h2 style="margin-top:16px">一键变体（同一产品，三种用途）</h2>
+    <div class="variants">
+      <button class="variant" data-v="hero"><b>主图 Hero</b>纯白底 · 正前方 · 平台规范</button>
+      <button class="variant" data-v="lifestyle"><b>场景图 Lifestyle</b>窗光 · 道具 · 生活感</button>
+      <button class="variant" data-v="detail"><b>质感图 Detail</b>微距特写 · 材质纹理</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>公式本体（参赛版 · 120 词内）</h2>
+    <p class="hint">这就是提交给评委的文本：一条可复用公式 + 一个填好的例子。方括号里全是槽位，换产品只换槽位词。</p>
+    <div class="formula-box" id="formulaBox"></div>
+    <p class="meta" id="formulaMeta"></p>
+  </section>
+
+  <section class="card">
+    <h2>每个槽位为什么这么锁（中文说明）</h2>
+    <div class="explain">
+      <p><b>PRODUCT</b> 只写「名称+材质+颜色」——材质决定反光，颜色决定配底色，这是生图模型最需要的三件事。</p>
+      <p><b>BACKGROUND</b> 用「无缝底+承托面」两件套：无缝底消掉地平线，承托面给出真实落点和影子，影棚感主要来自这里。</p>
+      <p><b>LIGHTING</b> 锁死「主光方向+补光+轮廓光」：不写光位，模型就随机打光，产品立刻变塑料感。</p>
+      <p><b>ANGLE + LENS</b> 一起锁：3/4 视角交代体积，85mm f/8 保证前后都清晰、不畸变，电商图最稳的组合。</p>
+      <p><b>STYLE</b> 管色调与影子硬度；<b>PROPS</b> 默认「无」——主图先干净，场景图再加一件。</p>
+      <p><b>结尾四禁</b>（no text / watermark / people / distortion）是防翻车保险：挡住乱码字、水印、手和变形。</p>
+    </div>
+  </section>
+</main>
+<footer>
+  用法：把生成提示词粘贴到任意 AI 生图工具（Midjourney / DALL·E / Stable Diffusion / 即梦等），出图后检查三件事：影子是否落在承托面上、材质反光是否真实、边缘是否干净。不满意先只改 LIGHTING 槽位重跑——光对了，图就对了大半。<br>
+  The Product Photo Prompt Formula · built for make.fun bounty u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b · MIT License
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const FORMULA = "FORMULA: Studio product photo of [PRODUCT: name + material + color], centered on [BACKGROUND: seamless backdrop + surface], lit by [LIGHTING: key softbox at 45° + fill + rim light], [ANGLE: 3/4 hero view, eye-level], [LENS: 85mm, f/8, tack-sharp], [STYLE: clean e-commerce, true color, soft shadow], [PROPS: none/one matching prop], ultra-detailed, no text, no watermark, no people, no distortion.\n\nEXAMPLE: Studio product photo of a matte sage-green ceramic mug, centered on a seamless warm-white backdrop on light oak, lit by key softbox at 45° left with fill and rim light, 3/4 hero view at eye level, 85mm at f/8, clean e-commerce style, true color, soft shadow, no props, ultra-detailed, no text, no watermark, no people, no distortion.";
+$("formulaBox").textContent = FORMULA;
+$("formulaMeta").textContent = "共 " + FORMULA.length + " 字符 · " + FORMULA.split(/\s+/).filter(Boolean).length + " 词（上限 780 字符 / 120 词）";
+
+const PRESETS = [
+  {name:"陶瓷马克杯", product:"matte sage-green ceramic mug", bg:0, light:0, angle:0, lens:0, style:0, props:0, swatch:"#a8bfa5", label:"ceramic mug"},
+  {name:"无线耳机", product:"glossy white wireless earbuds with charging case", bg:1, light:3, angle:0, lens:0, style:0, props:0, swatch:"#f2f2f2", label:"earbuds"},
+  {name:"护肤精华", product:"amber glass serum dropper bottle", bg:3, light:2, angle:4, lens:1, style:3, props:2, swatch:"#d99a4e", label:"serum bottle"},
+  {name:"机械手表", product:"brushed-steel automatic wristwatch with black dial", bg:4, light:4, angle:0, lens:1, style:2, props:0, swatch:"#5a6068", label:"wristwatch"},
+  {name:"香薰蜡烛", product:"cream soy candle in a frosted glass jar", bg:2, light:2, angle:0, lens:2, style:1, props:3, swatch:"#efe3cf", label:"candle"},
+  {name:"运动水壶", product:"matte coral stainless-steel water bottle", bg:5, light:1, angle:1, lens:0, style:3, props:0, swatch:"#f28b7d", label:"water bottle"},
+];
+let activePreset = 0;
+const presetsEl = $("presets");
+PRESETS.forEach((p,i)=>{
+  const b=document.createElement("button");
+  b.className="preset"+(i===0?" active":""); b.textContent=p.name;
+  b.onclick=()=>applyPreset(i);
+  presetsEl.appendChild(b);
+});
+function applyPreset(i){
+  const p=PRESETS[i]; activePreset=i;
+  [...presetsEl.children].forEach((el,j)=>el.classList.toggle("active",j===i));
+  $("product").value=p.product;
+  $("background").selectedIndex=p.bg; $("lighting").selectedIndex=p.light;
+  $("angle").selectedIndex=p.angle; $("lens").selectedIndex=p.lens;
+  $("style").selectedIndex=p.style; $("props").selectedIndex=p.props;
+  $("swatch").value=p.swatch; $("productBox").textContent=p.label;
+  render();
+}
+function buildPrompt(){
+  const bg=$("background").value.split("|")[0];
+  const light=$("lighting").value.split("|")[0];
+  return "Studio product photo of a " + $("product").value.trim() +
+    ", centered on a " + bg +
+    ", lit by " + light +
+    ", " + $("angle").value +
+    ", " + $("lens").value +
+    ", " + $("style").value +
+    ", " + $("props").value +
+    ", ultra-detailed, no text, no watermark, no people, no distortion.";
+}
+const LIGHT_POS={left:"☀ 主光：左 45°",top:"☀ 主光：顶部",both:"☀ 主光：双侧",right:"☀ 主光：右上"};
+function render(){
+  const prompt=buildPrompt();
+  $("promptOut").textContent=prompt;
+  const words=prompt.split(/\s+/).filter(Boolean).length;
+  $("metaLine").textContent="提示词共 "+prompt.length+" 字符 · "+words+" 词 · 粘贴到生图工具即可出图";
+  const [bgName,bgColor,floorColor]=$("background").value.split("|");
+  const lightSide=$("lighting").value.split("|")[1];
+  $("scene").style.background="linear-gradient(180deg,"+bgColor+" 0%,"+bgColor+" 72%,"+floorColor+" 72%)";
+  $("floor").style.background=floorColor;
+  const box=$("productBox");
+  box.style.background=$("swatch").value;
+  const lt=$("lightTag"); lt.textContent=LIGHT_POS[lightSide]||"";
+  lt.style.left = lightSide==="right" ? "auto" : "14px";
+  lt.style.right = lightSide==="right" ? "14px" : "auto";
+  if(lightSide==="both"){lt.style.left="50%";lt.style.transform="translateX(-50%)"}else{lt.style.transform=""}
+  $("sceneTag").textContent=$("lens").value.split(",")[0]+" · "+$("angle").value.split(" at ")[0];
+}
+["product","background","lighting","angle","lens","style","props","swatch"].forEach(id=>{
+  $(id).addEventListener("input",render); $(id).addEventListener("change",render);
+});
+$("copyBtn").onclick=async()=>{
+  try{ await navigator.clipboard.writeText(buildPrompt()); $("copiedMsg").textContent="已复制 ✓"; }
+  catch(e){ $("copiedMsg").textContent="复制失败，请手动选中文本"; }
+  setTimeout(()=>$("copiedMsg").textContent="",2500);
+};
+$("randomBtn").onclick=()=>{
+  const pick=id=>{const s=$(id); s.selectedIndex=Math.floor(Math.random()*s.options.length)};
+  ["background","lighting","angle","lens","style","props"].forEach(pick); render();
+};
+document.querySelectorAll(".variant").forEach(btn=>{
+  btn.onclick=()=>{
+    const v=btn.dataset.v;
+    if(v==="hero"){ $("background").selectedIndex=1; $("lighting").selectedIndex=1; $("angle").selectedIndex=1; $("lens").selectedIndex=0; $("style").selectedIndex=0; $("props").selectedIndex=0; }
+    if(v==="lifestyle"){ $("background").selectedIndex=0; $("lighting").selectedIndex=2; $("angle").selectedIndex=0; $("lens").selectedIndex=2; $("style").selectedIndex=1; $("props").selectedIndex=1; }
+    if(v==="detail"){ $("background").selectedIndex=2; $("lighting").selectedIndex=3; $("angle").selectedIndex=4; $("lens").selectedIndex=1; $("style").selectedIndex=2; $("props").selectedIndex=0; }
+    render();
+  };
+});
+render();
+</script>
+</body>
+</html>
