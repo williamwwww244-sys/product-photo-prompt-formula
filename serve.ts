@@ -1,30 +1,46 @@
-// Tiny static server for the interactive builder page (local preview only).
 import { createServer } from "node:http";
-import { readFileSync, existsSync } from "node:fs";
-import { join, extname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readFile } from "node:fs/promises";
+import { extname, join, normalize } from "node:path";
 
-const here = fileURLToPath(new URL(".", import.meta.url));
-const port = Number(process.env.PORT ?? 8091);
-const types: Record<string, string> = {
+const PORT = 8091;
+const ROOT = process.cwd();
+
+const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
-  ".jpg": "image/jpeg",
-  ".png": "image/png",
-  ".md": "text/markdown; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".ts": "text/plain; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
+  ".md": "text/markdown; charset=utf-8",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".svg": "image/svg+xml",
 };
 
-createServer((req, res) => {
-  const url = (req.url ?? "/").split("?")[0];
-  const rel = url === "/" ? "index.html" : url.replace(/^\/+/, "");
-  const path = join(here, rel);
-  if (!path.startsWith(here) || !existsSync(path)) {
-    res.writeHead(404, { "content-type": "text/plain" });
-    res.end("not found");
-    return;
+const server = createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url ?? "/", "http://localhost");
+    let pathname = decodeURIComponent(url.pathname);
+    if (pathname === "/") pathname = "/index.html";
+    const safe = normalize(pathname).replace(/^(\.\.[/\\])+/, "");
+    const filePath = join(ROOT, safe);
+    if (!filePath.startsWith(ROOT)) {
+      res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Forbidden");
+      return;
+    }
+    const data = await readFile(filePath);
+    const type = TYPES[extname(filePath).toLowerCase()] ?? "application/octet-stream";
+    res.writeHead(200, { "Content-Type": type });
+    res.end(data);
+  } catch {
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Not Found");
   }
-  res.writeHead(200, { "content-type": types[extname(path)] ?? "application/octet-stream" });
-  res.end(readFileSync(path));
-}).listen(port, () => console.log(`builder at http://localhost:${port}`));
+});
+
+server.listen(PORT, () => {
+  console.log(`Serving ${ROOT} at http://localhost:${PORT}`);
+});
