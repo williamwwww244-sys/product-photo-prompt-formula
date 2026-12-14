@@ -1,6 +1,17 @@
 // The Product Photo Prompt Formula — make.fun entry program.
 // Writes the entry text (one reusable fill-in prompt formula plus one filled
 // example, under 120 words) to /output/entry.txt for the judge.
+//
+// Why each slot is locked: PRODUCT pins identity (name + material + color)
+// so the model cannot drift; BACKGROUND forces a seamless backdrop on a
+// named surface for a clean listing look; LIGHTING fixes a 45-degree key
+// softbox with fill and rim light, the standard e-commerce setup; ANGLE
+// and LENS hold the 3/4 hero view at 85mm f/8 for tack-sharp, undistorted
+// proportions; STYLE keeps true color with a soft shadow; PROPS allows at
+// most one matching prop so the product stays the subject. The closing
+// negatives (no text, no watermark, no people, no distortion) guard the
+// usual failure modes. Swapping only the bracketed words reuses the whole
+// formula for any small product, as the ceramic-mug example shows.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 
