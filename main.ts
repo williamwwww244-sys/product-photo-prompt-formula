@@ -36,6 +36,12 @@ function checkGate(text: string): void {
   if (!text.trim()) {
     throw new Error("entry is only white space");
   }
+  if (!text.includes("FORMULA:") || !text.includes("EXAMPLE:")) {
+    throw new Error("entry must contain both FORMULA: and EXAMPLE: markers");
+  }
+  if (!text.includes("[PRODUCT:")) {
+    throw new Error("entry must contain the [PRODUCT: slot marker");
+  }
 }
 
 function writeEntry(): string {
